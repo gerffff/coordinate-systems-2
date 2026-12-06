@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Вебзастосунок для відображення даних емулятора радара в реальному часі.">
+  <title>Radar Monitor</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">R</div>
+        <div>
+          <h1>Radar Monitor</h1>
+          <p>Моніторинг цілей у реальному часі</p>
+        </div>
+      </div>
+      <div class="connection-area">
+        <span id="connection-dot" class="status-dot status-offline"></span>
+        <span id="connection-status" class="connection-label">Не підключено</span>
+        <button id="connect-button" class="button button-primary" type="button">Підключити</button>
+        <button id="disconnect-button" class="button button-secondary" type="button" disabled>Відключити</button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section class="panel radar-panel" aria-labelledby="radar-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">ВІЗУАЛІЗАЦІЯ</p>
+            <h2 id="radar-heading">Полярна діаграма радара</h2>
+            <p class="muted">0° — північ · 90° — схід · обертання за годинниковою стрілкою</p>
+          </div>
+          <div class="range-badge">Діапазон: 0–150 км</div>
+        </div>
+        <div id="radar-chart" class="radar-chart" role="img" aria-label="Полярний графік виявлених радаром цілей"></div>
+        <div class="chart-legend">
+          <span><i class="legend-dot legend-new"></i>Нове ехо</span>
+          <span><i class="legend-dot legend-old"></i>Попередні оберти поступово згасають</span>
+          <span class="legend-note">Колір показує потужність сигналу в дБ</span>
+        </div>
+      </section>
+
+      <aside class="side-column">
+        <section class="panel metrics-panel" aria-labelledby="metrics-heading">
+          <div class="panel-heading compact-heading">
+            <div>
+              <p class="eyebrow">СТАН СИСТЕМИ</p>
+              <h2 id="metrics-heading">Поточні дані</h2>
+            </div>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <span class="metric-label">Отримано повідомлень</span>
+              <strong id="messages-count">0</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Виявлено ехо</span>
+              <strong id="detections-count">0</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Обертів антени</span>
+              <strong id="rotations-count">0</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Поточний кут</span>
+              <strong id="angle-value">—</strong>
+            </div>
+          </div>
+          <p id="last-message" class="status-message" aria-live="polite">Очікування підключення до ws://localhost:21700</p>
+        </section>
+
+        <section class="panel config-panel" aria-labelledby="config-heading">
+          <div class="panel-heading compact-heading">
+            <div>
+              <p class="eyebrow">ДОДАТКОВЕ ЗАВДАННЯ</p>
+              <h2 id="config-heading">Параметри радара</h2>
+              <p class="muted">Зміни надсилаються через HTTP API емулятора</p>
+            </div>
+          </div>
+          <form id="config-form" class="config-form">
+            <label>
+              <span>Вимірювань на оберт</span>
+              <input id="measurements-per-rotation" name="measurementsPerRotation" type="number" min="1" max="360" step="1" value="180" required>
+              <small>Ціле число від 1 до 360</small>
+            </label>
+            <label>
+              <span>Швидкість обертання (RPM)</span>
+              <input id="rotation-speed" name="rotationSpeed" type="number" min="0.1" max="60" step="0.1" value="10" required>
+              <small>Від 0,1 до 60 обертів за хвилину</small>
+            </label>
+            <label>
+              <span>Кількість цілей</span>
+              <input id="number-of-targets" name="numberOfTargets" type="number" min="1" max="50" step="1" value="5" required>
+              <small>Ціле число від 1 до 50</small>
+            </label>
+            <label>
+              <span>Швидкість цілей (км/год)</span>
+              <input id="target-speed" name="targetSpeed" type="number" min="0" max="20000" step="any" value="3000" required>
+              <small>Від 0 до 20 000 км/год</small>
+            </label>
+            <div class="form-actions">
+              <button id="apply-config-button" class="button button-primary button-wide" type="submit">Застосувати параметри</button>
+              <button id="reload-config-button" class="button button-secondary button-wide" type="button">Отримати поточні</button>
+            </div>
+          </form>
+          <p id="config-status" class="status-message" aria-live="polite">Параметри ще не завантажено.</p>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <span>Розрахунок дальності: R = c · t / 2</span>
+      <span>Швидкість світла c = 299 792 458 м/с</span>
+    </footer>
+  </div>
+</body>
+</html>
